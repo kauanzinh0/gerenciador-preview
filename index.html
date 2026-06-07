@@ -1,0 +1,1983 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gerenciador de Agentes — Preview</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg-primary: #0a0b0f;
+      --bg-secondary: #12131a;
+      --bg-card: #181923;
+      --bg-card-hover: #1e1f2e;
+      --bg-elevated: #222336;
+      --border: #2a2b3d;
+      --border-light: #353650;
+      --text-primary: #f0f0f5;
+      --text-secondary: #9495a7;
+      --text-muted: #5d5e72;
+      --accent-blue: #4f7df9;
+      --accent-blue-glow: rgba(79, 125, 249, 0.15);
+      --accent-green: #2dd4a0;
+      --accent-green-glow: rgba(45, 212, 160, 0.12);
+      --accent-orange: #f5a623;
+      --accent-orange-glow: rgba(245, 166, 35, 0.12);
+      --accent-red: #f45b69;
+      --accent-red-glow: rgba(244, 91, 105, 0.12);
+      --accent-purple: #a78bfa;
+      --accent-purple-glow: rgba(167, 139, 250, 0.12);
+      --accent-cyan: #22d3ee;
+      --gradient-primary: linear-gradient(135deg, #4f7df9, #a78bfa);
+      --gradient-green: linear-gradient(135deg, #2dd4a0, #22d3ee);
+      --gradient-orange: linear-gradient(135deg, #f5a623, #f45b69);
+      --shadow-sm: 0 2px 8px rgba(0,0,0,0.3);
+      --shadow-md: 0 4px 16px rgba(0,0,0,0.4);
+      --shadow-lg: 0 8px 32px rgba(0,0,0,0.5);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 20px;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ========== LAYOUT ========== */
+    .app-layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      grid-template-rows: 64px 1fr;
+      min-height: 100vh;
+    }
+
+    /* ========== SIDEBAR ========== */
+    .sidebar {
+      grid-row: 1 / -1;
+      background: var(--bg-secondary);
+      border-right: 1px solid var(--border);
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sidebar-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 12px;
+      margin-bottom: 24px;
+    }
+
+    .sidebar-logo .logo-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--gradient-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 800;
+      color: white;
+      box-shadow: 0 4px 16px rgba(79, 125, 249, 0.3);
+    }
+
+    .sidebar-logo h1 {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    .sidebar-logo span {
+      font-size: 10px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      display: block;
+      margin-top: 2px;
+    }
+
+    .sidebar-section {
+      margin-top: 16px;
+      margin-bottom: 8px;
+      padding: 0 12px;
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--text-muted);
+    }
+
+    .sidebar-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 13.5px;
+      font-weight: 500;
+      position: relative;
+    }
+
+    .sidebar-item:hover { background: var(--bg-card); color: var(--text-primary); }
+
+    .sidebar-item.active {
+      background: var(--accent-blue-glow);
+      color: var(--accent-blue);
+    }
+
+    .sidebar-item.active::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 3px;
+      height: 20px;
+      background: var(--accent-blue);
+      border-radius: 0 4px 4px 0;
+    }
+
+    .sidebar-item .icon { font-size: 18px; width: 22px; text-align: center; }
+
+    .sidebar-item .badge {
+      margin-left: auto;
+      background: var(--accent-blue);
+      color: white;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 10px;
+    }
+
+    .sidebar-item .badge.green { background: var(--accent-green); }
+    .sidebar-item .badge.orange { background: var(--accent-orange); }
+    .sidebar-item .badge.red { background: var(--accent-red); }
+
+    .sidebar-bottom {
+      margin-top: auto;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .sidebar-saldo {
+      background: linear-gradient(135deg, rgba(79,125,249,0.08), rgba(167,139,250,0.08));
+      border: 1px solid rgba(79,125,249,0.15);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .sidebar-saldo .label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .sidebar-saldo .value {
+      font-size: 24px;
+      font-weight: 800;
+      background: var(--gradient-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .sidebar-saldo .sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    .sidebar-saldo .bar-container {
+      margin-top: 10px;
+      height: 4px;
+      background: var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .sidebar-saldo .bar-fill {
+      height: 100%;
+      width: 62%;
+      background: var(--gradient-primary);
+      border-radius: 4px;
+      transition: width 1s ease;
+    }
+
+    .btn-recarregar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: var(--gradient-primary);
+      color: white;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 16px rgba(79, 125, 249, 0.25);
+    }
+
+    .btn-recarregar:hover { transform: translateY(-1px); box-shadow: 0 6px 24px rgba(79,125,249,0.35); }
+
+    /* ========== TOP BAR ========== */
+    .topbar {
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .topbar-left h2 {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .topbar-breadcrumb {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .topbar-ceo-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--accent-green-glow);
+      border: 1px solid rgba(45,212,160,0.2);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent-green);
+    }
+
+    .topbar-ceo-status .dot {
+      width: 7px;
+      height: 7px;
+      background: var(--accent-green);
+      border-radius: 50%;
+      animation: pulse-dot 2s infinite;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(45,212,160,0.4); }
+      50% { opacity: 0.8; box-shadow: 0 0 0 6px rgba(45,212,160,0); }
+    }
+
+    .topbar-icon-btn {
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 16px;
+      transition: all 0.15s ease;
+      position: relative;
+    }
+
+    .topbar-icon-btn:hover { background: var(--bg-card); color: var(--text-primary); }
+
+    .topbar-icon-btn .notif-dot {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 7px;
+      height: 7px;
+      background: var(--accent-red);
+      border-radius: 50%;
+      border: 2px solid var(--bg-secondary);
+    }
+
+    .topbar-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--gradient-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* ========== MAIN CONTENT ========== */
+    .main-content {
+      padding: 24px 28px;
+      overflow-y: auto;
+      background: var(--bg-primary);
+    }
+
+    /* ========== FINANCIAL BANNER ========== */
+    .financial-banner {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 0;
+      margin-bottom: 24px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .financial-banner::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent-orange), var(--accent-blue) 40%, var(--accent-green));
+    }
+
+    .fin-block {
+      padding: 22px 28px;
+      position: relative;
+    }
+
+    .fin-block:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      right: 0;
+      top: 20%;
+      height: 60%;
+      width: 1px;
+      background: var(--border);
+    }
+
+    .fin-block .fin-label {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .fin-block .fin-value {
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 6px;
+    }
+
+    .fin-block .fin-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .fin-block .fin-sub .fin-change {
+      font-weight: 600;
+    }
+
+    .fin-invested .fin-value { color: var(--accent-orange); }
+    .fin-revenue .fin-value { color: var(--accent-green); }
+
+    .fin-roi .fin-value {
+      font-size: 34px;
+    }
+
+    .fin-roi .fin-value.positive {
+      background: var(--gradient-green);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .fin-roi .fin-value.negative {
+      color: var(--accent-red);
+    }
+
+    .fin-roi .fin-value.zero {
+      color: var(--text-muted);
+    }
+
+    .roi-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .roi-indicator.positive {
+      background: var(--accent-green-glow);
+      color: var(--accent-green);
+    }
+
+    .roi-indicator.negative {
+      background: var(--accent-red-glow);
+      color: var(--accent-red);
+    }
+
+    .roi-indicator.zero {
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+    }
+
+    .fin-progress-row {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .fin-progress-bar {
+      flex: 1;
+      height: 5px;
+      background: var(--border);
+      border-radius: 5px;
+      overflow: hidden;
+    }
+
+    .fin-progress-fill {
+      height: 100%;
+      border-radius: 5px;
+      transition: width 1s ease;
+    }
+
+    .fin-progress-fill.invested {
+      background: var(--accent-orange);
+    }
+
+    .fin-progress-fill.revenue {
+      background: var(--gradient-green);
+    }
+
+    .fin-progress-label {
+      font-size: 10px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* ========== OVERVIEW CARDS ROW ========== */
+    .overview-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .overview-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.2s ease;
+    }
+
+    .overview-card:hover {
+      border-color: var(--border-light);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .overview-card .oc-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .overview-card .oc-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+    }
+
+    .overview-card .oc-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    .overview-card .oc-value {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 6px;
+    }
+
+    .overview-card .oc-change {
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .overview-card .oc-change.up { color: var(--accent-green); }
+    .overview-card .oc-change.down { color: var(--accent-red); }
+
+    .oc-icon.blue { background: var(--accent-blue-glow); color: var(--accent-blue); }
+    .oc-icon.green { background: var(--accent-green-glow); color: var(--accent-green); }
+    .oc-icon.orange { background: var(--accent-orange-glow); color: var(--accent-orange); }
+    .oc-icon.purple { background: var(--accent-purple-glow); color: var(--accent-purple); }
+
+    .overview-card::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+    }
+
+    .overview-card.blue-top::after { background: var(--gradient-primary); }
+    .overview-card.green-top::after { background: var(--gradient-green); }
+    .overview-card.orange-top::after { background: var(--gradient-orange); }
+    .overview-card.purple-top::after { background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue)); }
+
+    /* ========== MAIN GRID ========== */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: 20px;
+    }
+
+    /* ========== OPERATIONS TABLE ========== */
+    .section-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-header h3 {
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-header .count {
+      background: var(--bg-elevated);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 12px;
+      color: var(--text-secondary);
+    }
+
+    .section-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-sm {
+      padding: 6px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-sm:hover { background: var(--bg-elevated); color: var(--text-primary); }
+
+    .btn-sm.primary {
+      background: var(--accent-blue);
+      border-color: transparent;
+      color: white;
+    }
+
+    .btn-sm.primary:hover { background: #6090ff; }
+
+    /* Operations List */
+    .op-list { padding: 6px; }
+
+    .op-item {
+      display: grid;
+      grid-template-columns: 40px 1.2fr 0.6fr 0.7fr 0.7fr 0.5fr 80px;
+      align-items: center;
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      transition: background 0.15s ease;
+      gap: 8px;
+    }
+
+    .op-item:hover { background: var(--bg-card-hover); }
+
+    .op-item-header {
+      display: grid;
+      grid-template-columns: 40px 1.2fr 0.6fr 0.7fr 0.7fr 0.5fr 80px;
+      padding: 8px 16px;
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      gap: 8px;
+    }
+
+    .op-status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .op-status-dot.active { background: var(--accent-green); box-shadow: 0 0 8px rgba(45,212,160,0.4); }
+    .op-status-dot.paused { background: var(--accent-orange); }
+    .op-status-dot.testing { background: var(--accent-blue); animation: pulse-dot 2s infinite; }
+    .op-status-dot.dead { background: var(--accent-red); opacity: 0.5; }
+
+    .op-name {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .op-name small {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 400;
+      margin-top: 2px;
+    }
+
+    .op-metric {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .op-metric small {
+      display: block;
+      font-size: 10px;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .op-agents-mini {
+      display: flex;
+      gap: 3px;
+    }
+
+    .op-agents-mini .mini-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      border: 1.5px solid var(--bg-card);
+    }
+
+    .op-actions-cell {
+      display: flex;
+      gap: 6px;
+    }
+
+    .op-action-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+
+    .op-action-btn:hover { background: var(--bg-elevated); color: var(--text-primary); }
+    .op-action-btn.danger:hover { background: var(--accent-red-glow); color: var(--accent-red); border-color: rgba(244,91,105,0.3); }
+
+    /* ========== RIGHT PANEL ========== */
+    .right-panel { display: flex; flex-direction: column; gap: 16px; }
+
+    /* CEO Agent Card */
+    .ceo-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .ceo-header {
+      background: linear-gradient(135deg, rgba(79,125,249,0.08), rgba(167,139,250,0.08));
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .ceo-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--gradient-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      box-shadow: 0 4px 16px rgba(79,125,249,0.25);
+    }
+
+    .ceo-info h4 {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .ceo-info .ceo-status-text {
+      font-size: 11px;
+      color: var(--accent-green);
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 2px;
+    }
+
+    .ceo-body { padding: 16px 20px; }
+
+    .ceo-thinking {
+      background: var(--bg-elevated);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      margin-bottom: 14px;
+      border-left: 3px solid var(--accent-blue);
+    }
+
+    .ceo-thinking strong { color: var(--text-primary); }
+
+    .ceo-decisions { display: flex; flex-direction: column; gap: 8px; }
+
+    .ceo-decision-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--bg-primary);
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .ceo-decision-item .decision-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .ceo-decision-item .decision-text {
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .ceo-decision-item .decision-text strong { color: var(--text-primary); }
+
+    .ceo-decision-item .decision-time {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+
+    /* Agent Pool */
+    .agent-pool-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+    }
+
+    .agent-pool-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .agent-pool-header h4 {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .agents-count {
+      font-size: 11px;
+      color: var(--accent-green);
+      font-weight: 600;
+    }
+
+    .agent-pool-body { padding: 14px 20px; }
+
+    .agent-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(42,43,61,0.5);
+    }
+
+    .agent-row:last-child { border-bottom: none; }
+
+    .agent-row-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .agent-type-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+
+    .agent-type-name {
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .agent-type-name small {
+      display: block;
+      font-size: 10px;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .agent-row-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .agent-count-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+    }
+
+    .agent-count-badge.active { background: var(--accent-green-glow); color: var(--accent-green); }
+
+    /* Activity Feed */
+    .activity-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+    }
+
+    .activity-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .activity-header h4 {
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .live-badge {
+      background: var(--accent-red);
+      color: white;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      animation: pulse-opacity 2s infinite;
+    }
+
+    @keyframes pulse-opacity {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+
+    .activity-body {
+      padding: 10px 20px;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+
+    .activity-body::-webkit-scrollbar { width: 4px; }
+    .activity-body::-webkit-scrollbar-track { background: transparent; }
+    .activity-body::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+    .activity-item {
+      display: flex;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(42,43,61,0.3);
+      animation: fadeInUp 0.4s ease;
+    }
+
+    .activity-item:last-child { border-bottom: none; }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .activity-dot-line {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding-top: 4px;
+    }
+
+    .activity-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .activity-line {
+      width: 1px;
+      flex: 1;
+      background: var(--border);
+    }
+
+    .activity-content {
+      flex: 1;
+      padding-bottom: 4px;
+    }
+
+    .activity-content .act-text {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .activity-content .act-text strong { color: var(--text-primary); }
+
+    .activity-content .act-meta {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 3px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .act-cost {
+      color: var(--accent-orange);
+      font-weight: 600;
+    }
+
+    /* ========== TETO DIÁRIO ========== */
+    .teto-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+    }
+
+    .teto-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .teto-header h4 {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .teto-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--accent-green);
+      font-weight: 600;
+    }
+
+    .toggle-switch {
+      width: 36px;
+      height: 20px;
+      background: var(--accent-green);
+      border-radius: 10px;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .toggle-switch::after {
+      content: '';
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      background: white;
+      border-radius: 50%;
+      top: 2px;
+      right: 2px;
+      transition: all 0.2s ease;
+    }
+
+    .teto-values {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .teto-field {
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+
+    .teto-field label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .teto-field .teto-val {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .teto-bar-section { margin-top: 14px; }
+
+    .teto-bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .teto-bar {
+      height: 6px;
+      background: var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .teto-bar-fill {
+      height: 100%;
+      border-radius: 6px;
+      background: var(--gradient-green);
+      transition: width 1.5s ease;
+    }
+
+    .teto-bar-fill.warning { background: var(--gradient-orange); }
+    .teto-bar-fill.danger { background: linear-gradient(135deg, var(--accent-red), var(--accent-orange)); }
+
+    /* ========== EXTRATO ========== */
+    .extrato-section {
+      margin-top: 24px;
+    }
+
+    .extrato-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .extrato-header h3 {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .extrato-filters {
+      display: flex;
+      gap: 6px;
+    }
+
+    .filter-btn {
+      padding: 6px 14px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-btn:hover { background: var(--bg-card); color: var(--text-primary); }
+    .filter-btn.active { background: var(--accent-blue-glow); border-color: rgba(79,125,249,0.3); color: var(--accent-blue); }
+
+    .extrato-table {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .extrato-row {
+      display: grid;
+      grid-template-columns: 140px 1fr 100px 90px;
+      padding: 12px 20px;
+      align-items: center;
+      border-bottom: 1px solid rgba(42,43,61,0.4);
+      font-size: 12px;
+      transition: background 0.15s ease;
+    }
+
+    .extrato-row:hover { background: var(--bg-card-hover); }
+
+    .extrato-row.header {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      background: var(--bg-elevated);
+    }
+
+    .extrato-row.header:hover { background: var(--bg-elevated); }
+
+    .extrato-time { color: var(--text-muted); }
+    .extrato-action { color: var(--text-secondary); }
+    .extrato-action strong { color: var(--text-primary); }
+    .extrato-op { color: var(--text-muted); font-size: 11px; }
+    .extrato-cost { font-weight: 700; text-align: right; }
+    .extrato-cost.debit { color: var(--accent-orange); }
+    .extrato-cost.credit { color: var(--accent-green); }
+
+    /* ========== RESPONSIVE ========== */
+    @media (max-width: 1200px) {
+      .main-grid { grid-template-columns: 1fr; }
+      .overview-row { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 800px) {
+      .app-layout { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .overview-row { grid-template-columns: 1fr; }
+      .op-item, .op-item-header { grid-template-columns: 30px 1fr 0.6fr 80px; }
+      .op-item > :nth-child(3), .op-item > :nth-child(4),
+      .op-item-header > :nth-child(3), .op-item-header > :nth-child(4) { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-layout">
+
+    <!-- ===== SIDEBAR ===== -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-icon">S</div>
+        <div>
+          <h1>Starbase</h1>
+          <span>Agent Manager</span>
+        </div>
+      </div>
+
+      <div class="sidebar-section">Principal</div>
+      <div class="sidebar-item active">
+        <span class="icon">📊</span> Dashboard
+      </div>
+      <div class="sidebar-item">
+        <span class="icon">🚀</span> Operações
+        <span class="badge green">5</span>
+      </div>
+      <div class="sidebar-item">
+        <span class="icon">🤖</span> Agentes
+        <span class="badge">12</span>
+      </div>
+      <div class="sidebar-item">
+        <span class="icon">🧠</span> CEO-Agente
+      </div>
+
+      <div class="sidebar-section">Ferramentas</div>
+      <div class="sidebar-item">
+        <span class="icon">🎨</span> Criativos
+      </div>
+      <div class="sidebar-item">
+        <span class="icon">📄</span> Landing Pages
+      </div>
+      <div class="sidebar-item">
+        <span class="icon">📊</span> Mineração
+      </div>
+      <div class="sidebar-item">
+        <span class="icon">🔗</span> Integrações
+      </div>
+
+      <div class="sidebar-section">Financeiro</div>
+      <div class="sidebar-item">
+        <span class="icon">💰</span> Extrato
+        <span class="badge orange">3</span>
+      </div>
+      <div class="sidebar-item">
+        <span class="icon">⚙️</span> Teto Diário
+      </div>
+      <div class="sidebar-item">
+        <span class="icon">📋</span> Assinatura
+      </div>
+
+      <div class="sidebar-bottom">
+        <div class="sidebar-saldo">
+          <div class="label">Saldo de Execução</div>
+          <div class="value" id="saldoDisplay">R$ 1.247,30</div>
+          <div class="sub">Gasto hoje: R$ 52,70 / teto R$ 150</div>
+          <div class="bar-container">
+            <div class="bar-fill" style="width: 35%"></div>
+          </div>
+        </div>
+        <button class="btn-recarregar">⚡ Recarregar Saldo</button>
+      </div>
+    </aside>
+
+    <!-- ===== TOP BAR ===== -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <h2>Dashboard</h2>
+        <span class="topbar-breadcrumb">Visão geral de todas as operações</span>
+      </div>
+      <div class="topbar-right">
+        <div class="topbar-ceo-status">
+          <div class="dot"></div>
+          CEO-Agente Ativo
+        </div>
+        <button class="topbar-icon-btn" title="Notificações">
+          🔔
+          <div class="notif-dot"></div>
+        </button>
+        <button class="topbar-icon-btn" title="Configurações">⚙️</button>
+        <div class="topbar-avatar">JV</div>
+      </div>
+    </header>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="main-content">
+
+      <!-- Financial Banner -->
+      <div class="financial-banner">
+        <div class="fin-block fin-invested">
+          <div class="fin-label">💳 Total Investido (Execução)</div>
+          <div class="fin-value" id="totalInvestido">R$ 2.752,70</div>
+          <div class="fin-sub">
+            <span>Desde 14/mai</span>
+            <span class="fin-change" style="color: var(--accent-orange);">R$ 52,70 hoje</span>
+          </div>
+          <div class="fin-progress-row">
+            <div class="fin-progress-bar">
+              <div class="fin-progress-fill invested" style="width: 18%"></div>
+            </div>
+            <span class="fin-progress-label">18% do faturamento</span>
+          </div>
+        </div>
+
+        <div class="fin-block fin-revenue">
+          <div class="fin-label">💰 Faturamento Total</div>
+          <div class="fin-value" id="totalFaturamento">R$ 14.820,00</div>
+          <div class="fin-sub">
+            <span>Desde 14/mai</span>
+            <span class="fin-change" style="color: var(--accent-green);">↑ 23% esta semana</span>
+          </div>
+          <div class="fin-progress-row">
+            <div class="fin-progress-bar">
+              <div class="fin-progress-fill revenue" style="width: 100%"></div>
+            </div>
+            <span class="fin-progress-label">100%</span>
+          </div>
+        </div>
+
+        <div class="fin-block fin-roi">
+          <div class="fin-label">📊 ROI da Execução</div>
+          <div class="fin-value positive" id="roiValue">+438%</div>
+          <div class="fin-sub">
+            <span class="roi-indicator positive" id="roiIndicator">↑ Lucrando</span>
+            <span>Lucro líquido: <strong style="color: var(--accent-green);">R$ 12.067,30</strong></span>
+          </div>
+          <div class="fin-progress-row" style="margin-top: 8px;">
+            <div style="font-size: 10px; color: var(--text-muted); line-height: 1.5;">
+              A cada R$ 1,00 investido em execução, retornou <strong style="color: var(--accent-green);">R$ 5,38</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Overview Cards -->
+      <div class="overview-row">
+        <div class="overview-card blue-top">
+          <div class="oc-header">
+            <span class="oc-label">OPs Ativas</span>
+            <div class="oc-icon blue">🚀</div>
+          </div>
+          <div class="oc-value">5</div>
+          <div class="oc-change up">↑ 2 esta semana</div>
+        </div>
+
+        <div class="overview-card green-top">
+          <div class="oc-header">
+            <span class="oc-label">Faturamento (7d)</span>
+            <div class="oc-icon green">💰</div>
+          </div>
+          <div class="oc-value">R$ 14.820</div>
+          <div class="oc-change up">↑ 23% vs semana anterior</div>
+        </div>
+
+        <div class="overview-card orange-top">
+          <div class="oc-header">
+            <span class="oc-label">Gasto em Execução (7d)</span>
+            <div class="oc-icon orange">📉</div>
+          </div>
+          <div class="oc-value">R$ 328,50</div>
+          <div class="oc-change down">↑ 12% — mais agentes alocados</div>
+        </div>
+
+        <div class="overview-card purple-top">
+          <div class="oc-header">
+            <span class="oc-label">Agentes Ativos</span>
+            <div class="oc-icon purple">🤖</div>
+          </div>
+          <div class="oc-value" id="agentCount">12</div>
+          <div class="oc-change up">CEO escalou +3 hoje</div>
+        </div>
+      </div>
+
+      <!-- Main Grid -->
+      <div class="main-grid">
+
+        <!-- LEFT: Operations List -->
+        <div class="section-card">
+          <div class="section-header">
+            <h3>Operações <span class="count">5 ativas</span></h3>
+            <div class="section-actions">
+              <button class="btn-sm">Filtrar</button>
+              <button class="btn-sm primary">+ Nova OP</button>
+            </div>
+          </div>
+
+          <div class="op-item-header">
+            <span></span>
+            <span>Operação</span>
+            <span>CPL</span>
+            <span>Faturamento</span>
+            <span>Gasto Exec.</span>
+            <span>Agentes</span>
+            <span>Ações</span>
+          </div>
+
+          <div class="op-list">
+            <div class="op-item">
+              <div class="op-status-dot active"></div>
+              <div class="op-name">
+                Suplemento Gamer
+                <small>Escalando · Meta Ads</small>
+              </div>
+              <div class="op-metric" style="color: var(--accent-green)">
+                R$ 6,40
+                <small>↓ 18% vs ontem</small>
+              </div>
+              <div class="op-metric">
+                R$ 8.450
+                <small>esta semana</small>
+              </div>
+              <div class="op-metric" style="color: var(--accent-orange)">
+                R$ 142,30
+                <small>7 dias</small>
+              </div>
+              <div class="op-agents-mini">
+                <div class="mini-dot" style="background: var(--accent-blue)"></div>
+                <div class="mini-dot" style="background: var(--accent-green)"></div>
+                <div class="mini-dot" style="background: var(--accent-purple)"></div>
+                <div class="mini-dot" style="background: var(--accent-orange)"></div>
+                <div class="mini-dot" style="background: var(--accent-cyan)"></div>
+              </div>
+              <div class="op-actions-cell">
+                <button class="op-action-btn" title="Pausar">⏸</button>
+                <button class="op-action-btn" title="Escalar">📈</button>
+                <button class="op-action-btn danger" title="Matar OP">✕</button>
+              </div>
+            </div>
+
+            <div class="op-item">
+              <div class="op-status-dot testing"></div>
+              <div class="op-name">
+                Curso Inglês Online
+                <small>Testando · Meta Ads</small>
+              </div>
+              <div class="op-metric" style="color: var(--accent-orange)">
+                R$ 12,80
+                <small>↑ 5% vs ontem</small>
+              </div>
+              <div class="op-metric">
+                R$ 3.120
+                <small>esta semana</small>
+              </div>
+              <div class="op-metric" style="color: var(--accent-orange)">
+                R$ 89,20
+                <small>7 dias</small>
+              </div>
+              <div class="op-agents-mini">
+                <div class="mini-dot" style="background: var(--accent-blue)"></div>
+                <div class="mini-dot" style="background: var(--accent-green)"></div>
+                <div class="mini-dot" style="background: var(--accent-purple)"></div>
+              </div>
+              <div class="op-actions-cell">
+                <button class="op-action-btn" title="Pausar">⏸</button>
+                <button class="op-action-btn" title="Escalar">📈</button>
+                <button class="op-action-btn danger" title="Matar OP">✕</button>
+              </div>
+            </div>
+
+            <div class="op-item">
+              <div class="op-status-dot active"></div>
+              <div class="op-name">
+                E-book Receitas Fit
+                <small>Escalando · Meta Ads</small>
+              </div>
+              <div class="op-metric" style="color: var(--accent-green)">
+                R$ 4,20
+                <small>↓ 32% vs ontem</small>
+              </div>
+              <div class="op-metric">
+                R$ 2.890
+                <small>esta semana</small>
+              </div>
+              <div class="op-metric" style="color: var(--accent-orange)">
+                R$ 67,00
+                <small>7 dias</small>
+              </div>
+              <div class="op-agents-mini">
+                <div class="mini-dot" style="background: var(--accent-blue)"></div>
+                <div class="mini-dot" style="background: var(--accent-green)"></div>
+                <div class="mini-dot" style="background: var(--accent-cyan)"></div>
+              </div>
+              <div class="op-actions-cell">
+                <button class="op-action-btn" title="Pausar">⏸</button>
+                <button class="op-action-btn" title="Escalar">📈</button>
+                <button class="op-action-btn danger" title="Matar OP">✕</button>
+              </div>
+            </div>
+
+            <div class="op-item">
+              <div class="op-status-dot paused"></div>
+              <div class="op-name">
+                Consultoria Financeira
+                <small>Pausada · CEO pausou (CPL alto)</small>
+              </div>
+              <div class="op-metric" style="color: var(--accent-red)">
+                R$ 28,50
+                <small>↑ 67% vs ontem</small>
+              </div>
+              <div class="op-metric">
+                R$ 340
+                <small>esta semana</small>
+              </div>
+              <div class="op-metric" style="color: var(--accent-orange)">
+                R$ 23,00
+                <small>7 dias</small>
+              </div>
+              <div class="op-agents-mini">
+                <div class="mini-dot" style="background: var(--text-muted)"></div>
+              </div>
+              <div class="op-actions-cell">
+                <button class="op-action-btn" title="Retomar">▶</button>
+                <button class="op-action-btn danger" title="Matar OP">✕</button>
+              </div>
+            </div>
+
+            <div class="op-item">
+              <div class="op-status-dot testing"></div>
+              <div class="op-name">
+                App Meditação
+                <small>Validando · Fase de teste</small>
+              </div>
+              <div class="op-metric" style="color: var(--text-muted)">
+                —
+                <small>sem dados ainda</small>
+              </div>
+              <div class="op-metric">
+                R$ 0
+                <small>iniciando</small>
+              </div>
+              <div class="op-metric" style="color: var(--accent-orange)">
+                R$ 7,00
+                <small>7 dias</small>
+              </div>
+              <div class="op-agents-mini">
+                <div class="mini-dot" style="background: var(--accent-blue)"></div>
+                <div class="mini-dot" style="background: var(--accent-green)"></div>
+              </div>
+              <div class="op-actions-cell">
+                <button class="op-action-btn" title="Pausar">⏸</button>
+                <button class="op-action-btn danger" title="Matar OP">✕</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT PANEL -->
+        <div class="right-panel">
+
+          <!-- CEO Agent -->
+          <div class="ceo-card">
+            <div class="ceo-header">
+              <div class="ceo-avatar">🧠</div>
+              <div class="ceo-info">
+                <h4>CEO-Agente</h4>
+                <div class="ceo-status-text">
+                  <span style="display:inline-block;width:6px;height:6px;background:var(--accent-green);border-radius:50%;"></span>
+                  Monitorando 5 operações
+                </div>
+              </div>
+            </div>
+            <div class="ceo-body">
+              <div class="ceo-thinking">
+                <strong>💭 Pensamento atual:</strong><br>
+                "OP Suplemento Gamer está com CPL 18% abaixo da meta. Vou alocar +2 agentes de criativos para testar mais variações e maximizar a janela de escala."
+              </div>
+              <div class="ceo-decisions">
+                <div class="ceo-decision-item">
+                  <div class="decision-icon" style="background: var(--accent-green-glow); color: var(--accent-green);">↑</div>
+                  <div class="decision-text">
+                    <strong>Escalou</strong> OP Suplemento Gamer — alocou +2 agentes de criativos
+                  </div>
+                  <div class="decision-time">3 min</div>
+                </div>
+                <div class="ceo-decision-item">
+                  <div class="decision-icon" style="background: var(--accent-orange-glow); color: var(--accent-orange);">⏸</div>
+                  <div class="decision-text">
+                    <strong>Pausou</strong> OP Consultoria Financeira — CPL subiu 67%, acima do limite
+                  </div>
+                  <div class="decision-time">18 min</div>
+                </div>
+                <div class="ceo-decision-item">
+                  <div class="decision-icon" style="background: var(--accent-blue-glow); color: var(--accent-blue);">🔄</div>
+                  <div class="decision-text">
+                    <strong>Realocou</strong> 1 agente de copy da OP pausada → OP E-book Receitas
+                  </div>
+                  <div class="decision-time">18 min</div>
+                </div>
+                <div class="ceo-decision-item">
+                  <div class="decision-icon" style="background: var(--accent-purple-glow); color: var(--accent-purple);">🤖</div>
+                  <div class="decision-text">
+                    <strong>Contratou</strong> +1 agente de vídeo do pool — demanda de criativos em vídeo subiu
+                  </div>
+                  <div class="decision-time">42 min</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Teto Diário -->
+          <div class="teto-card">
+            <div class="teto-header">
+              <h4>⚙️ Teto Diário de Execução</h4>
+              <div class="teto-toggle">
+                Ativo
+                <div class="toggle-switch"></div>
+              </div>
+            </div>
+            <div class="teto-values">
+              <div class="teto-field">
+                <label>Teto definido</label>
+                <div class="teto-val">R$ 150,00</div>
+              </div>
+              <div class="teto-field">
+                <label>Gasto hoje</label>
+                <div class="teto-val" style="color: var(--accent-green);">R$ 52,70</div>
+              </div>
+            </div>
+            <div class="teto-bar-section">
+              <div class="teto-bar-label">
+                <span>35% do teto usado</span>
+                <span>R$ 97,30 restante</span>
+              </div>
+              <div class="teto-bar">
+                <div class="teto-bar-fill" style="width: 35%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Agent Pool -->
+          <div class="agent-pool-card">
+            <div class="agent-pool-header">
+              <h4>🤖 Agentes Alocados</h4>
+              <span class="agents-count">12 ativos</span>
+            </div>
+            <div class="agent-pool-body">
+              <div class="agent-row">
+                <div class="agent-row-left">
+                  <div class="agent-type-icon" style="background: var(--accent-blue-glow);">🎯</div>
+                  <div class="agent-type-name">
+                    Agente de Tráfego
+                    <small>Meta Ads, TikTok Ads</small>
+                  </div>
+                </div>
+                <div class="agent-row-right">
+                  <span class="agent-count-badge active">3</span>
+                </div>
+              </div>
+              <div class="agent-row">
+                <div class="agent-row-left">
+                  <div class="agent-type-icon" style="background: var(--accent-green-glow);">✍️</div>
+                  <div class="agent-type-name">
+                    Agente de Copy
+                    <small>Headlines, VSL, emails</small>
+                  </div>
+                </div>
+                <div class="agent-row-right">
+                  <span class="agent-count-badge active">2</span>
+                </div>
+              </div>
+              <div class="agent-row">
+                <div class="agent-row-left">
+                  <div class="agent-type-icon" style="background: var(--accent-purple-glow);">🎨</div>
+                  <div class="agent-type-name">
+                    Agente de Criativos
+                    <small>Imagens, vídeos, thumbnails</small>
+                  </div>
+                </div>
+                <div class="agent-row-right">
+                  <span class="agent-count-badge active">4</span>
+                </div>
+              </div>
+              <div class="agent-row">
+                <div class="agent-row-left">
+                  <div class="agent-type-icon" style="background: var(--accent-orange-glow);">📊</div>
+                  <div class="agent-type-name">
+                    Agente de Dados
+                    <small>Métricas, analytics, relatórios</small>
+                  </div>
+                </div>
+                <div class="agent-row-right">
+                  <span class="agent-count-badge active">2</span>
+                </div>
+              </div>
+              <div class="agent-row">
+                <div class="agent-row-left">
+                  <div class="agent-type-icon" style="background: rgba(34,211,238,0.1);">🌐</div>
+                  <div class="agent-type-name">
+                    Agente de Landing Page
+                    <small>Criação, A/B test, otimização</small>
+                  </div>
+                </div>
+                <div class="agent-row-right">
+                  <span class="agent-count-badge active">1</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ===== ACTIVITY FEED (below main grid) ===== -->
+      <div style="margin-top: 20px;">
+        <div class="main-grid">
+          <div class="activity-card">
+            <div class="activity-header">
+              <h4>📡 Atividade em Tempo Real <span class="live-badge">LIVE</span></h4>
+              <button class="btn-sm">Ver tudo</button>
+            </div>
+            <div class="activity-body" id="activityFeed">
+              <div class="activity-item">
+                <div class="activity-dot-line">
+                  <div class="activity-dot" style="background: var(--accent-green);"></div>
+                  <div class="activity-line"></div>
+                </div>
+                <div class="activity-content">
+                  <div class="act-text"><strong>Agente de Criativos</strong> gerou 6 novas variações de imagem para OP Suplemento Gamer</div>
+                  <div class="act-meta">
+                    <span>agora</span>
+                    <span class="act-cost">-R$ 1,20</span>
+                  </div>
+                </div>
+              </div>
+              <div class="activity-item">
+                <div class="activity-dot-line">
+                  <div class="activity-dot" style="background: var(--accent-blue);"></div>
+                  <div class="activity-line"></div>
+                </div>
+                <div class="activity-content">
+                  <div class="act-text"><strong>Agente de Tráfego</strong> duplicou campanha #47 com novo público lookalike 2%</div>
+                  <div class="act-meta">
+                    <span>2 min atrás</span>
+                    <span class="act-cost">-R$ 0,15</span>
+                  </div>
+                </div>
+              </div>
+              <div class="activity-item">
+                <div class="activity-dot-line">
+                  <div class="activity-dot" style="background: var(--accent-orange);"></div>
+                  <div class="activity-line"></div>
+                </div>
+                <div class="activity-content">
+                  <div class="act-text"><strong>CEO-Agente</strong> pausou OP Consultoria Financeira — CPL ultrapassou limite de R$25</div>
+                  <div class="act-meta">
+                    <span>18 min atrás</span>
+                    <span class="act-cost">-R$ 0,08</span>
+                  </div>
+                </div>
+              </div>
+              <div class="activity-item">
+                <div class="activity-dot-line">
+                  <div class="activity-dot" style="background: var(--accent-purple);"></div>
+                  <div class="activity-line"></div>
+                </div>
+                <div class="activity-content">
+                  <div class="act-text"><strong>Agente de Dados</strong> detectou queda de 12% na taxa de conversão da LP E-book Receitas — sugeriu A/B test no headline</div>
+                  <div class="act-meta">
+                    <span>25 min atrás</span>
+                    <span class="act-cost">-R$ 0,05</span>
+                  </div>
+                </div>
+              </div>
+              <div class="activity-item">
+                <div class="activity-dot-line">
+                  <div class="activity-dot" style="background: var(--accent-cyan);"></div>
+                  <div class="activity-line"></div>
+                </div>
+                <div class="activity-content">
+                  <div class="act-text"><strong>Agente de Landing Page</strong> publicou versão B da LP com novo headline — A/B test iniciado</div>
+                  <div class="act-meta">
+                    <span>28 min atrás</span>
+                    <span class="act-cost">-R$ 3,50</span>
+                  </div>
+                </div>
+              </div>
+              <div class="activity-item">
+                <div class="activity-dot-line">
+                  <div class="activity-dot" style="background: var(--accent-green);"></div>
+                  <div class="activity-line"></div>
+                </div>
+                <div class="activity-content">
+                  <div class="act-text"><strong>Agente de Copy</strong> criou 8 variações de headline para Curso Inglês — testando contra controle</div>
+                  <div class="act-meta">
+                    <span>35 min atrás</span>
+                    <span class="act-cost">-R$ 0,40</span>
+                  </div>
+                </div>
+              </div>
+              <div class="activity-item">
+                <div class="activity-dot-line">
+                  <div class="activity-dot" style="background: var(--accent-blue);"></div>
+                </div>
+                <div class="activity-content">
+                  <div class="act-text"><strong>Agente de Criativos</strong> gerou 3 vídeos de 15s para OP Suplemento Gamer — enviados para campanha</div>
+                  <div class="act-meta">
+                    <span>42 min atrás</span>
+                    <span class="act-cost">-R$ 8,40</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Extrato mini -->
+          <div class="section-card">
+            <div class="section-header">
+              <h3>💰 Extrato de Execução</h3>
+              <button class="btn-sm">Exportar</button>
+            </div>
+            <div>
+              <div class="extrato-row header">
+                <span>Horário</span>
+                <span>Ação</span>
+                <span>Operação</span>
+                <span>Valor</span>
+              </div>
+              <div class="extrato-row">
+                <span class="extrato-time">14:32:15</span>
+                <span class="extrato-action"><strong>6x criativos imagem</strong> gerados</span>
+                <span class="extrato-op">Suplemento Gamer</span>
+                <span class="extrato-cost debit">-R$ 1,20</span>
+              </div>
+              <div class="extrato-row">
+                <span class="extrato-time">14:30:02</span>
+                <span class="extrato-action"><strong>Duplicar campanha</strong> + público LAL</span>
+                <span class="extrato-op">Suplemento Gamer</span>
+                <span class="extrato-cost debit">-R$ 0,15</span>
+              </div>
+              <div class="extrato-row">
+                <span class="extrato-time">14:14:48</span>
+                <span class="extrato-action"><strong>Pausar OP</strong> — CPL alto</span>
+                <span class="extrato-op">Consultoria Fin.</span>
+                <span class="extrato-cost debit">-R$ 0,08</span>
+              </div>
+              <div class="extrato-row">
+                <span class="extrato-time">14:07:33</span>
+                <span class="extrato-action"><strong>Análise de conversão</strong> LP</span>
+                <span class="extrato-op">E-book Receitas</span>
+                <span class="extrato-cost debit">-R$ 0,05</span>
+              </div>
+              <div class="extrato-row">
+                <span class="extrato-time">14:04:21</span>
+                <span class="extrato-action"><strong>Nova landing page</strong> versão B</span>
+                <span class="extrato-op">E-book Receitas</span>
+                <span class="extrato-cost debit">-R$ 3,50</span>
+              </div>
+              <div class="extrato-row">
+                <span class="extrato-time">13:57:10</span>
+                <span class="extrato-action"><strong>8x headlines</strong> gerados</span>
+                <span class="extrato-op">Curso Inglês</span>
+                <span class="extrato-cost debit">-R$ 0,40</span>
+              </div>
+              <div class="extrato-row">
+                <span class="extrato-time">13:50:44</span>
+                <span class="extrato-action"><strong>3x vídeos 15s</strong> gerados</span>
+                <span class="extrato-op">Suplemento Gamer</span>
+                <span class="extrato-cost debit">-R$ 8,40</span>
+              </div>
+              <div class="extrato-row">
+                <span class="extrato-time">13:42:00</span>
+                <span class="extrato-action"><strong>Recarga de saldo</strong></span>
+                <span class="extrato-op">—</span>
+                <span class="extrato-cost credit">+R$ 500,00</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <script>
+    // Simulate live activity
+    const activities = [
+      { agent: "Agente de Tráfego", action: "pausou ad set #12 — frequência acima de 3.0", cost: "0,04", color: "var(--accent-blue)" },
+      { agent: "Agente de Dados", action: "relatório de performance das últimas 4h gerado — CPL médio R$7,20", cost: "0,03", color: "var(--accent-purple)" },
+      { agent: "CEO-Agente", action: "aprovou escalar OP E-book Receitas — ROAS 3.2x nos últimos 2 dias", cost: "0,08", color: "var(--accent-orange)" },
+      { agent: "Agente de Criativos", action: "testou 4 thumbnails diferentes para OP Curso Inglês", cost: "0,80", color: "var(--accent-green)" },
+      { agent: "Agente de Copy", action: "reescreveu VSL script para OP Suplemento Gamer — tom mais urgente", cost: "0,25", color: "var(--accent-green)" },
+      { agent: "Agente de Tráfego", action: "criou campanha de retargeting para visitantes da LP nos últimos 3 dias", cost: "0,12", color: "var(--accent-blue)" },
+      { agent: "Agente de Landing Page", action: "otimizou velocidade de carregamento da LP Suplemento — 3.2s → 1.8s", cost: "2,10", color: "var(--accent-cyan)" },
+      { agent: "CEO-Agente", action: "demitiu 1 agente de criativos da OP pausada — redistribuiu para E-book", cost: "0,02", color: "var(--accent-orange)" },
+    ];
+
+    let actIndex = 0;
+    const feed = document.getElementById('activityFeed');
+
+    setInterval(() => {
+      const act = activities[actIndex % activities.length];
+      const item = document.createElement('div');
+      item.className = 'activity-item';
+      item.innerHTML = `
+        <div class="activity-dot-line">
+          <div class="activity-dot" style="background: ${act.color};"></div>
+          <div class="activity-line"></div>
+        </div>
+        <div class="activity-content">
+          <div class="act-text"><strong>${act.agent}</strong> ${act.action}</div>
+          <div class="act-meta">
+            <span>agora</span>
+            <span class="act-cost">-R$ ${act.cost}</span>
+          </div>
+        </div>
+      `;
+      feed.insertBefore(item, feed.firstChild);
+
+      // Update saldo
+      const saldoEl = document.getElementById('saldoDisplay');
+      const currentSaldo = parseFloat(saldoEl.textContent.replace('R$ ', '').replace('.', '').replace(',', '.'));
+      const cost = parseFloat(act.cost.replace(',', '.'));
+      const newSaldo = currentSaldo - cost;
+      saldoEl.textContent = `R$ ${newSaldo.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+      // Remove old items if too many
+      if (feed.children.length > 15) {
+        feed.removeChild(feed.lastChild);
+      }
+
+      actIndex++;
+    }, 5000);
+
+    // Simulate agent count changes
+    setInterval(() => {
+      const countEl = document.getElementById('agentCount');
+      const current = parseInt(countEl.textContent);
+      const change = Math.random() > 0.7 ? (Math.random() > 0.5 ? 1 : -1) : 0;
+      const newCount = Math.max(8, Math.min(18, current + change));
+      if (newCount !== current) {
+        countEl.textContent = newCount;
+        countEl.style.transition = 'color 0.3s ease';
+        countEl.style.color = change > 0 ? 'var(--accent-green)' : 'var(--accent-orange)';
+        setTimeout(() => { countEl.style.color = ''; }, 1500);
+      }
+    }, 8000);
+  </script>
+</body>
+</html>
